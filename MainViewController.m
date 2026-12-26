@@ -65,8 +65,8 @@ static UIImage *BTBarIcon(NSString *name) {
 
         titleView = [[StatusTitleView alloc] initWithTitle:@"Trackpad"];
         UIView *swBox = [self barButtonImage:BTBarIcon(@"bar_media.png") action:@selector(switchMode) width:36 control:&switchB];
-        UIView *kbBox = [self barButtonImage:BTBarIcon(@"glyph_keyboard.png") action:@selector(showKeyboard) width:40 control:NULL];
-        UIView *gearBox = [self barButtonImage:BTBarIcon(@"bar_gear.png") action:@selector(openSettings) width:36 control:NULL];
+        UIView *kbBox = [self barButtonImage:BTBarIcon(@"glyph_keyboard.png") action:@selector(showKeyboard) width:40 control:&kbButton];
+        UIView *gearBox = [self barButtonImage:BTBarIcon(@"bar_gear.png") action:@selector(openSettings) width:36 control:&gearButton];
         [switchB retain];
         UIView *right = [[[UIView alloc] initWithFrame:CGRectMake(0, 0, 82, 30)] autorelease];   /* keyboard sits left of the gear */
         kbBox.frame = CGRectMake(0, 0, 40, 30);
@@ -112,6 +112,7 @@ static UIImage *BTBarIcon(NSString *name) {
     [[NSNotificationCenter defaultCenter] removeObserver:self];
     [timer invalidate];
     [timer release];
+    for (int i = 0; i < 3; i++) { [barHits[i] removeFromSuperview]; [barHits[i] release]; }
     [titleView release];
     [kbSegment release];
     [switchB release];
@@ -172,6 +173,54 @@ static UIImage *BTBarIcon(NSString *name) {
 }
 
 /* ---------------------------------------------------------------- top bar */
+
+/* The bar buttons are small, so slightly larger clear buttons over them take the touches. They live in the navigation
+   controller's view, so they can also reach a little below the bar. */
+- (void)showBarHits {
+    UIView *host = self.navigationController.view;
+    CGRect bar = self.navigationController.navigationBar.frame;
+    CGFloat w = bar.size.width;
+    /* each area is its button (30 pt high, centred in the bar) plus about 2 mm: 13 pt on a 4s */
+    const CGFloat bleed = 13.0f;
+    CGFloat y = bar.origin.y + (bar.size.height - 30.0f) / 2.0f - bleed, h = 30.0f + 2.0f * bleed;
+    CGFloat kbX = w - 87.0f, gearX = w - 41.0f;            /* left edges of the drawn buttons */
+    CGFloat mid = gearX - 3.0f;                            /* halfway between keyboard and gear */
+    CGFloat x[3] = { 0.0f, kbX - bleed, mid };             /* the outer buttons reach the screen edges */
+    CGFloat width[3] = { 5.0f + 36.0f + bleed, mid - (kbX - bleed), w - mid };
+    SEL actions[3] = { @selector(switchMode), @selector(showKeyboard), @selector(openSettings) };
+    for (int i = 0; i < 3; i++) {
+        if (barHits[i] == nil) {
+            UIButton *b = [[UIButton buttonWithType:UIButtonTypeCustom] retain];
+            b.tag = i;
+            b.exclusiveTouch = YES;
+            [b addTarget:self action:@selector(hitDown:) forControlEvents:UIControlEventTouchDown | UIControlEventTouchDragEnter];
+            [b addTarget:self action:@selector(hitUp:) forControlEvents:UIControlEventTouchUpInside |
+                UIControlEventTouchUpOutside | UIControlEventTouchDragExit | UIControlEventTouchCancel];
+            [b addTarget:self action:actions[i] forControlEvents:UIControlEventTouchUpInside];
+            barHits[i] = b;
+        }
+        barHits[i].frame = CGRectMake(x[i], y, width[i], h);
+        [host addSubview:barHits[i]];
+    }
+}
+
+- (UISegmentedControl *)segmentForHit:(UIButton *)b {
+    return b.tag == 0 ? switchB : (b.tag == 1 ? kbButton : gearButton);
+}
+
+- (void)hitDown:(UIButton *)b { [self segmentForHit:b].selectedSegmentIndex = 0; }
+- (void)hitUp:(UIButton *)b   { [self segmentForHit:b].selectedSegmentIndex = UISegmentedControlNoSegment; }
+
+- (void)viewDidAppear:(BOOL)animated {
+    [super viewDidAppear:animated];
+    [self showBarHits];
+}
+
+- (void)viewWillDisappear:(BOOL)animated {
+    [super viewWillDisappear:animated];
+    for (int i = 0; i < 3; i++) [barHits[i] removeFromSuperview];
+    switchB.selectedSegmentIndex = kbButton.selectedSegmentIndex = gearButton.selectedSegmentIndex = UISegmentedControlNoSegment;
+}
 
 - (void)applyNavAnimated:(BOOL)animated {
     UINavigationItem *ni = self.navigationItem;

@@ -1,3 +1,14 @@
+Bluemote v8.0 - Bluetooth LE (BTstack 1.8.3)
+============================================
+
+- ble/daemon.c runs as root under launchd; the chip is powered only while a client is connected.
+- ble/port/ comes from BTstack 1.2: non-blocking UART, /dev/btwake held before writes (without it the
+  process hung unkillable on the test phone).
+- ble/bt/btstack_run_loop_posix.c is patched: iOS 6 has no clock_gettime.
+- After editing ble/*.gatt regenerate ble/ble_hid.h with BTstack's tool/compile_gatt.py.
+
+Older notes below describe the classic version; app UI notes still apply.
+
 Bluemote v7.5 - standalone (BTstack v1.2 inside)
 ==============================================
 

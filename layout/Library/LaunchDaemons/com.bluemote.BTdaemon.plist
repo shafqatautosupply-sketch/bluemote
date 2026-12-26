@@ -4,9 +4,9 @@
 <dict>
 	<key>Label</key>
 	<string>com.bluemote.BTdaemon</string>
-	<key>OnDemand</key>
+	<key>RunAtLoad</key>
 	<true/>
-	<key>ServiceIPC</key>
+	<key>KeepAlive</key>
 	<true/>
 	<key>Debug</key>
 	<false/>
@@ -18,19 +18,5 @@
 	<string>/var/log/Bluemote.log</string>
 	<key>StandardErrorPath</key>
 	<string>/var/log/Bluemote.log</string>
-	<key>Sockets</key>
-	<dict>
-		<key>Listeners</key>
-		<dict>
-			<key>SockFamiliy</key>
-			<string>Unix</string>
-			<key>SockType</key>
-			<string>Stream</string>
-			<key>SockPathName</key>
-			<string>/tmp/Bluemote</string>
-			<key>SockPathMode</key>
-			<integer>438</integer>
-		</dict>
-	</dict>
 </dict>
 </plist>

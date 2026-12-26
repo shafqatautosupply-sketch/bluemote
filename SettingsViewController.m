@@ -3,7 +3,7 @@
 #import "UIHelpers.h"
 
 enum { SecBluetooth = 0, SecMedia = 1, SecTrackpad = 2, SecInterface = 3, SecAbout = 4 };
-enum { TagPadMode = 1, TagNatural = 4, TagOkMode = 5, TagShowInfo = 6, TagScrollTab = 7 };
+enum { TagPadMode = 1, TagNatural = 4, TagOkMode = 5, TagShowInfo = 6, TagScrollTab = 7, TagSpeed = 8, TagAccel = 9 };
 
 @implementation SettingsViewController
 
@@ -27,7 +27,7 @@ enum { TagPadMode = 1, TagNatural = 4, TagOkMode = 5, TagShowInfo = 6, TagScroll
 - (NSInteger)tableView:(UITableView *)tv numberOfRowsInSection:(NSInteger)section {
     if (section == SecBluetooth) return 1;
     if (section == SecMedia) return 2;
-    if (section == SecTrackpad) return 2;                       /* natural scrolling, scroll tab */
+    if (section == SecTrackpad) return 4;                       /* natural scrolling, scroll tab, pointer speed, acceleration */
     if (section == SecAbout) return 4;                          /* version, developer, source code, BTstack credit */
     return 1;
 }
@@ -119,6 +119,18 @@ enum { TagPadMode = 1, TagNatural = 4, TagOkMode = 5, TagShowInfo = 6, TagScroll
     } else if (ip.row == 0) {
         cell.textLabel.text = @"Natural scrolling";
         cell.accessoryView = [self switchOn:[d boolForKey:kPrefNaturalScroll] tag:TagNatural];
+    } else if (ip.row == 2) {
+        cell.textLabel.text = @"Pointer speed";
+        UISlider *slider = [[[UISlider alloc] initWithFrame:CGRectMake(0, 0, 150, 24)] autorelease];
+        slider.minimumValue = 0.5f;
+        slider.maximumValue = 4.0f;
+        slider.value = BTPointerSpeed();
+        slider.tag = TagSpeed;
+        [slider addTarget:self action:@selector(sliderChanged:) forControlEvents:UIControlEventValueChanged];
+        cell.accessoryView = slider;
+    } else if (ip.row == 3) {
+        cell.textLabel.text = @"Acceleration";
+        cell.accessoryView = [self switchOn:BTAccelEnabled() tag:TagAccel];
     } else {
         cell.textLabel.text = @"Scroll tab";
         cell.accessoryView = [self switchOn:BTScrollTabEnabled() tag:TagScrollTab];
@@ -141,6 +153,10 @@ enum { TagPadMode = 1, TagNatural = 4, TagOkMode = 5, TagShowInfo = 6, TagScroll
 }
 
 /* every choice is saved at once and remembered */
+- (void)sliderChanged:(UISlider *)s {
+    if (s.tag == TagSpeed) [[NSUserDefaults standardUserDefaults] setFloat:s.value forKey:kPrefPointerSpeed];
+}
+
 - (void)segmentChanged:(UISegmentedControl *)s {
     NSUserDefaults *d = [NSUserDefaults standardUserDefaults];
     if (s.tag == TagPadMode) [d setInteger:s.selectedSegmentIndex forKey:kPrefMediaPadMode];
@@ -152,6 +168,7 @@ enum { TagPadMode = 1, TagNatural = 4, TagOkMode = 5, TagShowInfo = 6, TagScroll
     if (sw.tag == TagNatural) [d setBool:sw.on forKey:kPrefNaturalScroll];
     else if (sw.tag == TagShowInfo) [d setBool:sw.on forKey:kPrefShowInfo];
     else if (sw.tag == TagScrollTab) [d setBool:sw.on forKey:kPrefScrollTab];
+    else if (sw.tag == TagAccel) [d setBool:sw.on forKey:kPrefAccel];
 }
 
 @end

@@ -898,12 +898,13 @@ static CGFloat BTLerp(CGFloat a, CGFloat b, CGFloat t) { return a + (b - a) * t;
 
     volR.frame = CGRectMake(pad, pad + dy, sw, 2 * bs + gap);              /* rockers span the top two rows, Minimize / the pad switch sit in the third */
     chR.frame  = CGRectMake(rw - pad - sw, pad + dy, sw, 2 * bs + gap);
-    sizeB.frame  = CGRectMake(sx, pad + 2 * (bs + gap) + dy, kw, bs);      /* same spot in both states: the bottom-left corner */
-    padB.frame = CGRectMake(rw - sx - kw, pad + 2 * (bs + gap) + dy, kw, bs);
+    sizeB.frame  = CGRectMake(rw - sx - kw, pad + 2 * (bs + gap) + dy, kw, bs);   /* same spot in both states: the bottom-right corner */
+    padB.frame = CGRectMake(sx, pad + 2 * (bs + gap) + dy, kw, bs);                /* D-pad / trackpad switch: bottom-left */
 
-    /* Minimized: Back / Home / Menu share the whole row to the right of the minimize / maximize key */
-    CGFloat rowX = sx + kw + hg;
-    CGFloat wb = ((rw - sx) - rowX - 2 * hg) / 3.0f;
+    /* Minimized: Back / Home / Menu share the row to the left of the minimize / maximize key. Back starts at `pad`,
+       the same left edge (and height) as the Back key under the main trackpad. */
+    CGFloat rowX = pad;
+    CGFloat wb = ((rw - sx - kw - hg) - rowX - 2 * hg) / 3.0f;
     for (int i = 0; i < (int)[centerButtons count]; i++) {
         int row = i / 3, col = i % 3;
         CGRect f;

@@ -17,7 +17,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.join(HERE, "icon_source.jpg")
 BOX = (120, 120, 904, 904)        # the icon's edge inside the source image
 RADIUS = 150                      # corner radius in source pixels
-SIZES = (("Icon.png", 57), ("Icon@2x.png", 114), ("Icon-Small.png", 29), ("Icon-Small@2x.png", 58))
+SIZES = (("Icon.png", 57), ("Icon@2x.png", 114), ("Icon-Small.png", 29), ("Icon-Small@2x.png", 58),
+         ("Icon-72.png", 72), ("Icon-72@2x.png", 144), ("Icon-Small-50.png", 50), ("Icon-Small-50@2x.png", 100))
 STORE = ("iTunesArtwork.png", 512)
 
 def main(outdir, store=False):

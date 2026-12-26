@@ -74,6 +74,16 @@ static inline BOOL BTInfoButtonEnabled(void) {
     return n ? [n boolValue] : YES;
 }
 
+#define kPrefPointerSpeed   @"pointerSpeed"      /* 0.5 - 4.0, default 2.0 */
+static inline float BTPointerSpeed(void) {
+    float v = [[NSUserDefaults standardUserDefaults] floatForKey:kPrefPointerSpeed];
+    return (v >= 0.5f && v <= 4.0f) ? v : 2.0f;
+}
+#define kPrefAccel          @"pointerAccel"      /* 1 (default) = faster finger movement goes further */
+static inline BOOL BTAccelEnabled(void) {
+    NSNumber *n = [[NSUserDefaults standardUserDefaults] objectForKey:kPrefAccel];
+    return n ? [n boolValue] : YES;
+}
 #define kPrefScrollTab      @"showScrollTab"     /* 1 (default) = scroll tab along the left edge of the main trackpad */
 static inline BOOL BTScrollTabEnabled(void) {
     NSNumber *n = [[NSUserDefaults standardUserDefaults] objectForKey:kPrefScrollTab];

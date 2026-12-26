@@ -132,16 +132,23 @@
             scrollAccX -= sh * 10.0f;
         }
     } else if (n == 1 && maxTouches == 1) {
-        float d = sqrtf(dx * dx + dy * dy);
-        float gain = 1.2f + d * 0.15f;
-        if (gain > 4.0f) gain = 4.0f;
+        float gain = BTPointerSpeed();      /* acceleration off: constant gain */
+        if (BTAccelEnabled()) {             /* on: the classic curve, unchanged at the default speed of 2 */
+            float curve = 1.2f + sqrtf(dx * dx + dy * dy) * 0.15f;
+            gain = MIN(curve, 4.0f) * gain / 2.0f;
+        }
         float fx = dx * gain + remX;
         float fy = dy * gain + remY;
         int ix = (int)fx;
         int iy = (int)fy;
         remX = fx - ix;
         remY = fy - iy;
-        if (ix != 0 || iy != 0) bluemote_sendf("M %d %d", ix, iy);
+        while (ix != 0 || iy != 0) {        /* one report carries at most 127 per axis: send the rest too */
+            int sx = MAX(-127, MIN(127, ix)), sy = MAX(-127, MIN(127, iy));
+            bluemote_sendf("M %d %d", sx, sy);
+            ix -= sx;
+            iy -= sy;
+        }
     }
 }
 

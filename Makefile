@@ -1,69 +1,61 @@
-# ---------------------------------------------------------------
-# Bluemote v7.0 - standalone: app + BTstack v1.2 daemon built from source
-# Theos, iOS 6.1 SDK, armv7 (iPhone 4s)
-# ---------------------------------------------------------------
+# Bluemote BLE: app + BLE HID daemon (BTstack 1.8.3), Theos, iOS 6.1 SDK, armv7 (iPhone 4s)
 export ARCHS = armv7
-export TARGET = iphone:6.1:6.0
-
-BT = $(CURDIR)/btstack
-# -iquote (not -I) so the v1.2 headers in this project always win over any old BTstack headers
-# that may be installed in $(THEOS)/include (for example an old bluetooth.h)
-BT_INC = -iquote $(BT)/src/ble -iquote $(BT)/src -iquote $(BT)/src/classic -iquote $(BT)/port/ios \
-         -iquote $(BT)/platform/daemon/src -iquote $(BT)/platform/posix -iquote $(BT)/platform/corefoundation
-
-# BTstack client library, compiled straight into the app (no libBTstack.dylib needed)
-BTSTACK_CLIENT_FILES = \
-	btstack/src/btstack_linked_list.c \
-	btstack/src/btstack_run_loop.c \
-	btstack/src/hci_cmd.c \
-	btstack/src/hci_dump.c \
-	btstack/src/btstack_util.c \
-	btstack/platform/daemon/src/btstack.c \
-	btstack/platform/daemon/src/daemon_cmds.c \
-	btstack/platform/daemon/src/socket_connection.c \
-	btstack/platform/corefoundation/btstack_run_loop_corefoundation.m \
-	btstack/platform/posix/btstack_run_loop_posix.c \
-	btstack/src/classic/sdp_util.c \
-	btstack/src/classic/spp_server.c
+export TARGET = iphone:clang:6.1:6.0
+GO_EASY_ON_ME = 1
 
 include $(THEOS)/makefiles/common.mk
 
 APPLICATION_NAME = Bluemote
-Bluemote_FILES = main.m AppDelegate.m MainViewController.m SettingsViewController.m PairViewController.m StatusTitleView.m TrackpadView.m KeyboardView.m MediaView.m UIHelpers.m bluemote_core.c $(BTSTACK_CLIENT_FILES)
+Bluemote_FILES = main.m AppDelegate.m MainViewController.m SettingsViewController.m PairViewController.m StatusTitleView.m TrackpadView.m KeyboardView.m MediaView.m UIHelpers.m bluemote_core.c
 Bluemote_FRAMEWORKS = UIKit Foundation CoreGraphics CoreFoundation QuartzCore AudioToolbox
-Bluemote_CFLAGS = -std=gnu99 $(BT_INC) -Wno-error
+Bluemote_CFLAGS = -std=gnu99 -Wno-error
 
-# BTstack daemon (the iOS port of v1.2), runs as root under launchd.
-# NOTE: do not put "#" comment lines inside this list - a comment that ends in a backslash swallows the
-# following lines (that is how att_server.c, daemon.c, btstack_control_iphone.m ... silently disappeared before).
-# main() lives in btstack/platform/daemon/src/daemon.c - do not add another main.m.
+# runs as root under launchd and owns the Bluetooth chip
 TOOL_NAME = BluemoteDaemon
-BluemoteDaemon_FILES = $(BTSTACK_CLIENT_FILES) \
-	btstack/src/ad_parser.c \
-	btstack/src/btstack_memory.c \
-	btstack/src/btstack_memory_pool.c \
-	btstack/src/classic/rfcomm.c \
-	btstack/src/classic/sdp_server.c \
-	btstack/src/hci.c \
-	btstack/src/l2cap.c \
-	btstack/src/l2cap_signaling.c \
-	btstack/src/classic/sdp_client.c \
-	btstack/src/classic/sdp_client_rfcomm.c \
-	btstack/platform/corefoundation/btstack_device_name_db_corefoundation.m \
-	btstack/platform/corefoundation/rfcomm_service_db_corefoundation.m \
-	btstack/platform/daemon/src/daemon.c \
-	btstack/port/ios/src/btstack_control_iphone.m \
-	btstack/port/ios/src/hci_transport_h4_iphone.c \
-	btstack/port/ios/src/platform_iphone.m \
-	btstack/port/ios/SpringBoardAccess/SpringBoardAccess.c
+BluemoteDaemon_FILES = ble/daemon.c ble/port/hci_transport_h4_iphone.c ble/port/btstack_control_iphone.m ble/SpringBoardAccess/SpringBoardAccess.c \
+	ble/bt/ad_parser.c \
+	ble/bt/ble/att_db.c \
+	ble/bt/ble/att_dispatch.c \
+	ble/bt/ble/att_server.c \
+	ble/bt/ble/gatt-service/battery_service_server.c \
+	ble/bt/ble/gatt-service/device_information_service_server.c \
+	ble/bt/ble/gatt-service/hids_device.c \
+	ble/bt/ble/le_device_db_tlv.c \
+	ble/bt/ble/sm.c \
+	ble/bt/btstack_crypto.c \
+	ble/bt/btstack_hid_parser.c \
+	ble/bt/btstack_linked_list.c \
+	ble/bt/btstack_memory.c \
+	ble/bt/btstack_memory_pool.c \
+	ble/bt/btstack_ring_buffer.c \
+	ble/bt/btstack_run_loop.c \
+	ble/bt/btstack_run_loop_posix.c \
+	ble/bt/btstack_tlv.c \
+	ble/bt/btstack_tlv_posix.c \
+	ble/bt/btstack_util.c \
+	ble/bt/hci.c \
+	ble/bt/hci_cmd.c \
+	ble/bt/hci_dump.c \
+	ble/bt/hci_dump_posix_stdout.c \
+	ble/bt/hci_event.c \
+	ble/bt/hci_event_builder.c \
+	ble/bt/l2cap.c \
+	ble/bt/l2cap_signaling.c \
+
+BLE = $(CURDIR)/ble
+BluemoteDaemon_CFLAGS = -std=gnu99 -iquote $(BLE) -iquote $(BLE)/bt -iquote $(BLE)/port -I$(BLE)/bt -Wno-deprecated-declarations -Wno-error
 BluemoteDaemon_FRAMEWORKS = Foundation CoreFoundation
 BluemoteDaemon_PRIVATE_FRAMEWORKS = IOKit
-# BLUEMOTE_FORCE_LOGGING + text log type: daemon log lines (incl. iphone_on / BlueTool output) go to /var/log/Bluemote.log.
-# Remove both flags once everything works.
-BluemoteDaemon_CFLAGS = -std=gnu99 $(BT_INC) -Wno-unused-variable -Wno-error -DBLUEMOTE_FORCE_LOGGING -DBLUEMOTE_QUIET_WHEN_NOT_LOGGING -DBTSTACK_LOG_TYPE=HCI_DUMP_STDOUT
+
+# same API as a dylib, for python/bluemote.py
+LIBRARY_NAME = libbluemote
+libbluemote_FILES = bluemote_core.c
+libbluemote_CFLAGS = -std=gnu99 -Wno-error
+libbluemote_INSTALL_PATH = /usr/lib
 
 include $(THEOS_MAKE_PATH)/application.mk
 include $(THEOS_MAKE_PATH)/tool.mk
+include $(THEOS_MAKE_PATH)/library.mk
 
 internal-stage::
 	$(ECHO_NOTHING)chmod 0755 $(THEOS_STAGING_DIR)/DEBIAN/postinst $(THEOS_STAGING_DIR)/DEBIAN/prerm 2>/dev/null || true$(ECHO_END)

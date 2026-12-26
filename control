@@ -1,8 +1,8 @@
 Package: com.bluemote.app
 Name: Bluemote
-Version: 7.6.0
+Version: 8.0.0
 Architecture: iphoneos-arm
-Description: iPhone as a Bluetooth trackpad, keyboard and media remote (standalone, BTstack 1.2 inside)
+Description: iPhone as a Bluetooth trackpad, keyboard and media remote (standalone, Bluetooth LE, BTstack 1.8.3 inside)
 Maintainer: shafqatautosupply-sketch
 Author: shafqatautosupply-sketch
 Section: Utilities

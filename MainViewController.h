@@ -21,6 +21,8 @@
     BOOL keyboardShown;
     BOOL keyboardAnimating;        /* the sheet is sliding: ignore further taps so animations never race */
     UINavigationBar *kbBar;        /* top bar of the keyboard sheet */
+    UIButton *barHits[3];                    /* enlarged touch areas: switch, keyboard, gear */
+    UISegmentedControl *kbButton, *gearButton;
     int baseMode;                  /* 0 = trackpad, 1 = media */
 }
 @end

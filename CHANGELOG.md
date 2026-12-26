@@ -1,5 +1,16 @@
 # Changelog
 
+## 8.0.0
+- iPad layout and icons (untested on an iPad; BLE needs iPad 3, iPad 4 or iPad mini 1 on iOS 6).
+- Bluetooth Low Energy (HID over GATT) replaces classic Bluetooth; BTstack 1.8.3 replaces 1.2.
+- New daemon (`ble/daemon.c`); the app and Python talk to it over `/tmp/BluemoteBLE`.
+- Python wrapper (`python/bluemote.py`) and `libbluemote.dylib`.
+- Pasted line breaks are sent as Shift+Enter.
+- Media pad: minimize key on the right, pad switch on the left; the minimized row ends at the left edge.
+- Larger touch areas for the top bar buttons.
+- New Pointer speed slider and Acceleration switch in Settings (acceleration on by default).
+- Removed: PIN / passkey pairing, device names, connecting from the phone's side.
+
 ## 7.6.0
 - **The app survives a restart of the BTstack daemon (or of the chip).** The client library reports
   `DAEMON_EVENT_CONNECTION_CLOSED` when the daemon goes away; the app ignored it, kept using a freed connection and never
