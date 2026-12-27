@@ -1,0 +1,11 @@
+Package: com.bluemote.classic
+Name: Bluemote Classic
+Version: 8.0.0
+Architecture: iphoneos-arm
+Description: iPhone as a Bluetooth trackpad, keyboard and media remote (standalone, classic Bluetooth, BTstack 1.8.3 inside)
+Maintainer: shafqatautosupply-sketch
+Author: shafqatautosupply-sketch
+Section: Utilities
+Depends: firmware (>= 6.0)
+Replaces: com.btcombo.app, com.bluemote.app
+Conflicts: com.btcombo.app, com.bluemote.app

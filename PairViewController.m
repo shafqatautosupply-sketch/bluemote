@@ -115,7 +115,12 @@ enum { RowPair = 0, RowDisconnect = 1, RowPasskey = 2, RowForgetAll = 3 };
     if (section == SecDevices)
         return @"Tap a device to connect, rename or forget it. Only one device is connected at a time.";
     if (section == SecPairing)
+        
+#ifdef BM_CLASSIC
+        return @"To pair: tap Pair new device, then on the TV open Bluetooth settings, add a device and choose Bluemote Classic. If the TV shows a PIN or passkey, a box opens here.";
+#else
         return @"To pair: tap Pair new device, then on the TV open Bluetooth settings, add a device and choose Bluemote BLE.";
+#endif
     return nil;
 }
 

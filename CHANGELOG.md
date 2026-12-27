@@ -1,5 +1,10 @@
 # Changelog
 
+## Classic 8.0.0 / BLE 8.0.1
+- New classic Bluetooth version on BTstack 1.8.3 (`make package VARIANT=classic`, `classic/daemon.c`), sharing the app UI.
+- `layout/` and root `control` became `layout-ble/` and `layout-classic/`.
+- The two packages conflict with and replace each other.
+
 ## 8.0.0
 - iPad layout and icons (untested on an iPad; BLE needs iPad 3, iPad 4 or iPad mini 1 on iOS 6).
 - Bluetooth Low Energy (HID over GATT) replaces classic Bluetooth; BTstack 1.8.3 replaces 1.2.

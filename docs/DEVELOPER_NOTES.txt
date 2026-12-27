@@ -1,3 +1,9 @@
+Two variants (see README "Two versions")
+- Makefile VARIANT=ble|classic sets the daemon sources and THEOS_LAYOUT_DIR_NAME. Clean between variants.
+- Keep no root control file and no layout/ folder, or they override the per-variant ones.
+- Shared: app, bluemote_core.c, ble/port/, BTstack core in ble/bt/. Socket protocol is the same; classic adds
+  "P pin iocap|" and "N address|name" status lines, and PIN, PINCANCEL, IOCAP, ACTIVE commands.
+
 Bluemote v8.0 - Bluetooth LE (BTstack 1.8.3)
 ============================================
 

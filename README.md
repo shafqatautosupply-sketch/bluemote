@@ -16,6 +16,24 @@ computer as a Bluetooth Low Energy keyboard and mouse, so no companion app is ne
 > **Status:** hobby project. It targets one specific old device (see below). Read [Compatibility](#compatibility)
 > before you spend time on it.
 
+## Two versions: BLE or classic
+
+Both share the app UI and controls. Pick by what your devices support.
+
+| | BLE | Classic |
+| --- | --- | --- |
+| Build | `make package install` | `make package install VARIANT=classic` |
+| Package | `com.bluemote.app` 8.0.1 | `com.bluemote.classic` 8.0.0 |
+| Name to choose on the TV | Bluemote BLE | Bluemote Classic |
+| Needs | Bluetooth LE on phone and TV | classic Bluetooth keyboard / mouse support on the TV |
+| PIN / passkey, device names, connecting from the phone | no | yes |
+
+Only one can be installed: installing one removes the other, and you pair again. **Before switching builds run
+`make clean && rm -rf .theos`.**
+
+The sections below describe the BLE version unless they say otherwise. The classic 8.0.0 build has not yet been tested
+on a device. Devices without BLE (such as iPad 1, iPad 2, iPod touch 4) need the classic one.
+
 ## Compatibility
 
 **Phone (the app runs on):** a **jailbroken iPhone 4s on iOS 6.x**. This is what the project is built for: the Makefile
@@ -44,7 +62,9 @@ Build on the phone with [Theos](https://theos.dev/) and the **iOS 6.1 SDK**.
 git clone https://github.com/shafqatautosupply-sketch/bluemote
 cd bluemote
 sudo chown -R mobile:mobile .      # build as the mobile user
-make package install               # installs the app and loads the launchd job; no respring needed
+make package install                  # BLE version
+# or, for classic Bluetooth:
+make package install VARIANT=classic  # both load the launchd job; no respring needed
 ```
 
 Then **turn the iOS Bluetooth switch OFF** and open *Bluemote*. If the status line stays at *"Starting Bluetooth service..."*:
@@ -80,15 +100,17 @@ Gboard suggestion; *Enter* = keyboard Enter, fallback), Reels method and directi
 ## Project layout
 
 ```
-Makefile              app, BluemoteDaemon and libbluemote.dylib
-control, layout/      package metadata, install scripts, launchd job
-Resources/            Info.plist and images
-*.m, *.h              the app
-bluemote_core.*       public API, forwarded to the daemon
-ble/daemon.c          BLE HID device: commands, pairing, reports
-ble/port/             iPhone chip power-on and UART transport
-ble/bt/               subset of BTstack 1.8.3
-python/bluemote.py    ctypes wrapper
+Makefile                 both versions (VARIANT=ble, the default, or classic)
+layout-ble/              BLE package: DEBIAN/control, install scripts, launchd job
+layout-classic/          the same for classic
+*.m, *.h, Resources/     the app (shared)
+bluemote_core.*          public API, forwarded to the daemon (shared)
+ble/daemon.c             BLE HID daemon
+ble/port/                chip power-on and UART transport (shared)
+ble/bt/                  BTstack 1.8.3 (core is shared)
+classic/daemon.c         classic HID daemon
+classic/bt/classic/      BTstack 1.8.3 classic files
+python/bluemote.py       ctypes wrapper (same socket for both)
 tools/, docs/
 ```
 
@@ -110,11 +132,19 @@ python3 tools/preview_slab.py out.png  # render the aluminium slab off-device
 
 ## Known limits
 
+BLE version:
+
 * No passcode pairing; the PIN / passkey switch in the app has no effect.
 * Saved devices show addresses, not names.
 * With no saved device, any nearby device can pair without pairing mode.
 * Outside pairing mode an unknown device is refused pairing but not disconnected.
 * Under very heavy input a key release can be dropped.
+* Non-English characters are skipped when typing.
+
+Classic version:
+
+* Link keys from 7.6.0 are not imported; pair again.
+* A half-open incoming connection is not timed out.
 * Non-English characters are skipped when typing.
 
 ## Credits and licence
@@ -125,3 +155,4 @@ python3 tools/preview_slab.py out.png  # render the aluminium slab off-device
 * **Bluemote's own code** is MIT licensed, see [LICENSE](LICENSE).
 * **BTstack code is not MIT.** Its licence allows personal, non-commercial use only; commercial use needs a licence from
   BlueKitchen. See [ble/LICENSE](ble/LICENSE) and the source file headers.
+

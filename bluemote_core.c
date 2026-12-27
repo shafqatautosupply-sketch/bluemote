@@ -18,7 +18,9 @@ static int fd = -1, started;
 static int connected, pairing, paste_on, paste_pos, paste_total, saved_count, paste_id;
 static char status_text[96] = "Starting Bluetooth service...";
 static char saved[MAX_SAVED][18], current[18];
-static char ok_line[32], pace_line[32];        /* settings, replayed after a reconnect */
+static char ok_line[32], pace_line[32], io_line[32];
+static int pin_state, io_state = 3;
+static char names[MAX_SAVED][48], name_addr[MAX_SAVED][18];        /* settings, replayed after a reconnect */
 
 static void write_all(const char *p, size_t n){         /* call with the lock held */
     while (fd >= 0 && n){
@@ -45,6 +47,7 @@ static void open_socket(void){
     fd = s;
     write_all(ok_line, strlen(ok_line));
     write_all(pace_line, strlen(pace_line));
+    write_all(io_line, strlen(io_line));
     pthread_mutex_unlock(&lock);
 }
 
@@ -53,6 +56,13 @@ static void parse(char *text){
     char *bar = strchr(text, '|');
     if (!bar) return;
     *bar = 0;
+    if (text[0] == 'P'){ sscanf(text, "P %d %d", &pin_state, &io_state); return; }
+    if (text[0] == 'N'){
+        for (i = 0; i < MAX_SAVED - 1 && name_addr[i][0] && strcmp(name_addr[i], text + 2); i++);
+        snprintf(name_addr[i], 18, "%s", text + 2);
+        snprintf(names[i], 48, "%s", bar + 1);
+        return;
+    }
     if (sscanf(text, "S %d %d %d %d %d %d %d%n", &c, &p, &id, &a, &pos, &total, &n, &used) < 7) return;
     char *q = text + used;
     connected = c;
@@ -125,6 +135,7 @@ void bluemote_send(const char *line){
     pthread_mutex_lock(&lock);
     if (!strncmp(line, "OKMODE ", 7)) snprintf(ok_line, sizeof(ok_line), "%s\n", line);
     if (!strncmp(line, "PACE ", 5)) snprintf(pace_line, sizeof(pace_line), "%s\n", line);
+    if (!strncmp(line, "IOCAP ", 6)) snprintf(io_line, sizeof(io_line), "%s\n", line);
     write_all(line, strlen(line));
     write_all("\n", 1);
     pthread_mutex_unlock(&lock);
@@ -142,13 +153,16 @@ void bluemote_sendf(const char *fmt, ...){
 int bluemote_is_connected(void){ return connected; }
 const char *bluemote_status(void){ return status_text; }
 int bluemote_pairing_mode(void){ return pairing; }
-int bluemote_io_mode(void){ return 3; }           /* BLE version pairs without a PIN */
-int bluemote_pin_request(void){ return 0; }
+int bluemote_io_mode(void){ return io_state; }
+int bluemote_pin_request(void){ return pin_state; }
 int bluemote_saved_count(void){ return saved_count; }
 const char *bluemote_saved_addr(int i){ return (i >= 0 && i < saved_count) ? saved[i] : ""; }
 const char *bluemote_saved_last(void){ return bluemote_saved_addr(0); }
 const char *bluemote_connected_addr(void){ return current; }
-const char *bluemote_device_name(const char *addr_str){ (void)addr_str; return ""; }
+const char *bluemote_device_name(const char *addr_str){
+    for (int i = 0; i < MAX_SAVED; i++) if (!strcmp(name_addr[i], addr_str)) return names[i];
+    return "";
+}
 
 int bluemote_paste_begin(const char *text, int len){
     char header[24];
